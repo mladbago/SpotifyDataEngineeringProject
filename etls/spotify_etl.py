@@ -1,3 +1,4 @@
+import os
 import time
 from http.client import responses
 
@@ -5,6 +6,8 @@ import pandas as pd
 import requests
 import base64
 import json
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from typing import Dict, Any, List
 
@@ -16,7 +19,7 @@ def get_token() -> str:
     client_secret = config.SPOTIFY_CLIENT_SECRET
 
     if not client_id or not client_secret:
-        raise ValueError("Spotify client ID or secret is not set in environment variables.")
+        raise ValueError("Spotif)y client ID or secret is not set in environment variables.")
 
     client_credentials = f"{client_id}:{client_secret}"
     client_credentials_b64 = base64.b64encode(client_credentials.encode()).decode()
@@ -187,8 +190,7 @@ def crate_fact_table(token: str, track_ids: List[str]) -> pd.DataFrame:
     df_tracks_clean = df_tracks_clean.drop_duplicates(subset=["track_key"]).reset_index(drop = True)
     return df_tracks_clean
 
-
-if __name__ == "__main__":
+def run_spotify_etl():
     try:
         token = get_token()
         # print(extract_dim_album(get_new_releases(token)))
@@ -213,7 +215,7 @@ if __name__ == "__main__":
 
         fact_tracks_df = crate_fact_table(token, all_track_ids)
 
-        fact_tracks_df.to_csv('../data/spotify_fact_tracks.csv', index=False)
+        fact_tracks_df.to_csv('/opt/airflow/data/spotify_fact_tracks.csv', index=False)
 
         # all_album_id = [album['id'] for album in get_new_releases(token)]
         # print(get_new_releases(token))
